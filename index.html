@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía Interactiva: Balonmano para Niños</title>
+    
+    <!-- Manifiesto PWA -->
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Infograf%C3%ADa%20Balonmano%20Kids%22,%22short_name%22:%22Balonmano%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#fdfbf7%22,%22theme_color%22:%232ecc71%22,%22orientation%22:%22any%22,%22icons%22:[{%22src%22:%22data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23fdfbf7'/><circle cx='256' cy='256' r='150' fill='none' stroke='%232ecc71' stroke-width='20'/><circle cx='256' cy='256' r='80' fill='%23ff9f43'/></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]}">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Paleta de Colores: Kids / Vivid */
+            --bg-principal: #fdfbf7; /* Beige suave / Crema */
+            --bg-tarjeta: #ffffff;   /* Blanco puro */
+            --bg-bento: #f8f9fa;     /* Gris muy claro para alternar */
+            
+            /* Colores Principales */
+            --color-verde: #2ecc71;  /* Verde Vibrante (Éxito, Cancha) */
+            --color-naranja: #ff9f43;/* Naranja Energía (Balón) */
+            --color-rojo: #e74c3c;   /* Rojo Fuerte (Alerta, Importante) */
+            --color-azul: #3498db;   /* Azul (Información) */
+            
+            /* Sombras y Bordes */
+            --sombra-suave: 0 8px 20px rgba(0, 0, 0, 0.05);
+            --sombra-hover: 0 12px 25px rgba(0, 0, 0, 0.1);
+            --borde-redondo: 20px;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: #2c3e50; /* Texto oscuro para contraste en fondo claro */
+            font-family: 'Nunito', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; /* Nunito es muy redondeada y amigable */
+            overflow-x: hidden;
+            letter-spacing: 0.02em;
+        }
+
+        /* Importar fuente redondeada si está disponible, sino fallback */
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        body { font-family: 'Nunito', sans-serif; }
+
+        /* --- Accesibilidad --- */
+        .saltar-contenido {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            background: var(--color-rojo);
+            color: white;
+            padding: 10px 20px;
+            z-index: 10000;
+            transition: top 0.2s;
+            font-weight: 800;
+            border-bottom-right-radius: 10px;
+        }
+        .saltar-contenido:focus { top: 0; }
+        *:focus-visible {
+            outline: 4px dashed var(--color-naranja) !important;
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+
+        /* Modo Alto Contraste (Invertido para accesibilidad) */
+        body.contraste-alto {
+            --bg-principal: #000000;
+            --bg-tarjeta: #111111;
+            --bg-bento: #1a1a1a;
+            color: #ffff00; /* Amarillo sobre negro */
+        }
+        body.contraste-alto .text-muted { color: #ffffff !important; }
+        body.contraste-alto .bento-item { border: 2px solid #ffff00; background: #000; color: #fff; }
+        body.contraste-alto .handball-court { border: 3px solid #fff; background: #000; }
+        body.contraste-alto h1, body.contraste-alto h2, body.contraste-alto h3 { color: #ffff00 !important; }
+        body.contraste-alto .btn { color: #000 !important; font-weight: bold; }
+
+        /* --- Estilos Generales: "Bento" Amigable --- */
+        .glass-panel {
+            background: var(--bg-tarjeta);
+            border-radius: var(--borde-redondo);
+            box-shadow: var(--sombra-suave);
+            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bento-item {
+            background: var(--bg-tarjeta);
+            border-radius: var(--borde-redondo);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 5px solid var(--color-azul); /* Borde de color por defecto */
+        }
+
+        /* Variantes de color para tarjetas */
+        .bento-verde { border-bottom-color: var(--color-verde); }
+        .bento-naranja { border-bottom-color: var(--color-naranja); }
+        .bento-rojo { border-bottom-color: var(--color-rojo); }
+
+        /* --- Animaciones y Microinteracciones --- */
+        @media (prefers-reduced-motion: no-preference) {
+            .bento-item:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: var(--sombra-hover);
+            }
+            .btn-action {
+                transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+                font-weight: 800;
+            }
+            .btn-action:hover {
+                transform: scale(1.1);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            }
+            .pulse-effect {
+                animation: pulsoDivertido 2s infinite;
+            }
+            .float-anim { animation: flotar 3s ease-in-out infinite; }
+        }
+
+        @keyframes pulsoDivertido {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- Componentes Específicos --- */
+        
+        /* Hub Central */
+        .core-node {
+            background: linear-gradient(135deg, var(--color-naranja) 0%, #e67e22 100%);
+            border: 4px solid #fff;
+            box-shadow: 0 10px 20px rgba(255, 159, 67, 0.4);
+            z-index: 10;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 900;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        /* Cancha Estilo "Pizarra Deportiva" */
+        .handball-court {
+            width: 100%;
+            aspect-ratio: 40 / 20;
+            background-color: #e8f8f5; /* Verde muy pálido */
+            border: 3px solid #2c3e50;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .court-line-center {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: #2c3e50;
+            transform: translateX(-50%);
+        }
+        .court-center-circle {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 15%; height: 30%;
+            border: 3px solid #2c3e50;
+            border-radius: 50%;
+        }
+        .goal-area-left, .goal-area-right {
+            position: absolute;
+            top: 15%; height: 70%;
+            border: 3px dashed var(--color-rojo);
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .goal-area-left { left: 0; width: 15%; border-radius: 0 100% 100% 0 / 0 80% 80% 0; border-left: none; }
+        .goal-area-right { right: 0; width: 15%; border-radius: 100% 0 0 100% / 80% 0 0 80%; border-right: none; }
+        
+        .penalty-line-left, .penalty-line-right {
+            position: absolute;
+            top: 45%; width: 3px; height: 10%;
+            background-color: var(--color-naranja);
+        }
+        .penalty-line-left { left: 17.5%; }
+        .penalty-line-right { right: 17.5%; }
+
+        /* Acordeón Colorido */
+        .accordion-item {
+            background-color: var(--bg-tarjeta);
+            border: 2px solid #eee;
+            border-radius: 15px !important;
+            margin-bottom: 10px;
+            overflow: hidden;
+            color: #2c3e50;
+        }
+        .accordion-button {
+            background-color: #fff;
+            color: var(--color-azul);
+            font-weight: 700;
+        }
+        .accordion-button:not(.collapsed) {
+            background-color: var(--color-verde);
+            color: white;
+            box-shadow: none;
+        }
+        .accordion-button::after { filter: none; } /* Icono normal en modo claro */
+        .accordion-button:not(.collapsed)::after { filter: brightness(0) invert(1); }
+
+        /* Inputs y Botones */
+        .btn-verde { background-color: var(--color-verde); color: white; border: none; }
+        .btn-verde:hover { background-color: #27ae60; color: white; }
+        
+        .btn-naranja { background-color: var(--color-naranja); color: white; border: none; }
+        .btn-naranja:hover { background-color: #e67e22; color: white; }
+
+        .btn-rojo { background-color: var(--color-rojo); color: white; border: none; }
+        .btn-rojo:hover { background-color: #c0392b; color: white; }
+
+        .form-check-input:checked {
+            background-color: var(--color-verde);
+            border-color: var(--color-verde);
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#contenido-principal" class="saltar-contenido">Saltar al contenido</a>
+
+    <!-- Barra Superior -->
+    <div class="container-fluid bg-white py-2 px-3 d-flex justify-content-between align-items-center border-bottom shadow-sm">
+        <span class="small fw-bold text-secondary"><i class="bi bi-emoji-smile-fill text-warning"></i> ¡Aprende Jugando!</span>
+        <button class="btn btn-sm btn-dark rounded-pill px-3" onclick="toggleContraste()" aria-label="Cambiar modo de contraste">
+            <i class="bi bi-circle-half"></i> Alto Contraste
+        </button>
+    </div>
+
+    <!-- Header Hero -->
+    <header class="py-5 text-center position-relative glass-panel m-3" style="background: linear-gradient(180deg, #fff5e6 0%, #fff 100%); border-bottom: 5px solid var(--color-naranja);">
+        <div class="container">
+            <span class="badge bg-naranja btn-naranja px-4 py-2 mb-3 text-uppercase fw-bold pulse-effect rounded-pill fs-6">Deporte Divertido</span>
+            <h1 class="display-3 fw-black text-primary mb-3" style="color: var(--color-rojo);">Dinámica y Táctica del Balonmano</h1>
+            <p class="lead text-secondary max-w-2xl mx-auto fs-5 fw-bold">
+                ¡Descubre el tercer deporte más importante de nuestro país! Aprende las reglas, posiciones y trucos de una forma súper fácil.
+            </p>
+            
+            <div class="row g-3 justify-content-center mb-5">
+                <div class="col-4 col-md-2">
+                    <div class="p-3 border-3 border-success rounded bg-white shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+                        <div class="fw-bold display-6 text-success">7 vs 7</div>
+                        <small class="text-muted d-block fw-bold">Jugadores</small>
+                    </div>
+                </div>
+                <div class="col-4 col-md-2">
+                    <div class="p-3 border-3 border-warning rounded bg-white shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+                        <div class="fw-bold display-6 text-warning">60 min</div>
+                        <small class="text-muted d-block fw-bold">Partido</small>
+                    </div>
+                </div>
+                <div class="col-4 col-md-2">
+                    <div class="p-3 border-3 border-info rounded bg-white shadow-sm h-100 d-flex flex-column justify-content-center align-items-center">
+                        <div class="fw-bold display-6 text-info">40x20</div>
+                        <small class="text-muted d-block fw-bold">Metros</small>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <a href="#hub-navegacion" class="btn btn-success btn-lg px-5 me-3 btn-action rounded-pill shadow"><i class="bi bi-rocket-takeoff"></i> ¡A Explorar!</a>
+                <a href="#seccion-evaluacion" class="btn btn-outline-dark btn-lg px-5 btn-action rounded-pill"><i class="bi bi-puzzle"></i> Pon a prueba tu saber</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido-principal" class="container my-5">
+
+        <!-- Navegación Hub -->
+        <section id="hub-navegacion" class="mb-5">
+            <h2 class="text-center mb-4 fw-black text-dark"><i class="bi bi-grid-fill text-primary"></i> ¿Qué quieres aprender hoy?</h2>
+            
+            <div class="row g-4">
+                <!-- Tarjeta 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="bento-item bento-verde">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="fs-2 text-success"><i class="bi bi-book"></i></span>
+                            <span class="badge bg-light text-success border border-success fw-bold">Fundamentos</span>
+                        </div>
+                        <h3 class="h5 fw-bold text-dark">Orígenes del Juego</h3>
+                        <p class="small text-secondary flex-grow-1">
+                            Empezó hace mucho tiempo, ¡incluso antes que tus abuelos nacieran! Se juega con 7 jugadores por equipo[cite: 5].
+                        </p>
+                        <ul class="small text-secondary ps-3">
+                            <li class="mb-1"><i class="bi bi-check-lg text-success"></i> Dos tiempos de 30 minutos.</li>
+                            <li class="mb-1"><i class="bi bi-check-lg text-success"></i> ¡Gol en la portería rival!</li>
+                        </ul>
+                        <a href="#seccion-reglas" class="btn btn-sm btn-outline-success mt-3 rounded-pill fw-bold">Ver Reglas</a>
+                    </div>
+                </div>
+
+                <!-- Centro: El Balón -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="bento-item bg-light border-0 shadow-none d-flex flex-column align-items-center justify-content-center">
+                        <div class="core-node mb-4 float-anim">
+                            <i class="bi bi-basketball fs-1 mb-1"></i>
+                            <span class="fs-6">EL BALÓN</span>
+                        </div>
+                        <h3 class="h6 fw-bold text-center text-dark mb-2">Técnica de las Yemas</h3>
+                        <p class="small text-secondary text-center px-2">
+                            ¡Ojo! El balón es de cuero. Los profesionales lo sujetan solo con las <strong>yemas de los dedos</strong> para tener control total[cite: 11].
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 3 -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="bento-item bento-naranja">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="fs-2 text-warning"><i class="bi bi-trophy-fill"></i></span>
+                            <span class="badge bg-light text-warning border border-warning fw-bold">Campeones</span>
+                        </div>
+                        <h3 class="h5 fw-bold text-dark">¡Somos los Mejores!</h3>
+                        <p class="small text-secondary flex-grow-1">
+                            El balonmano es súper importante aquí. Hemos ganado medallas de bronce en las Olimpiadas[cite: 2].
+                        </p>
+                        <div class="p-3 rounded bg-light border-start border-4 border-warning mt-2">
+                            <small class="d-block text-dark fw-bold">FC Barcelona:</small>
+                            <small class="text-secondary text-sm">¡El club con más copas del mundo![cite: 8, 9]</small>
+                        </div>
+                        <a href="#seccion-posiciones" class="btn btn-sm btn-outline-warning mt-3 rounded-pill fw-bold">Posiciones</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-5 border-secondary opacity-25">
+
+        <!-- Sección Cancha -->
+        <section id="seccion-cancha" class="mb-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <h2 class="text-dark mb-3 fw-black"><i class="bi bi-grid-3x3 text-info"></i> El Campo de Juego</h2>
+                    <p class="text-secondary fw-bold">
+                        Es un rectángulo gigante de <strong>40m por 20m</strong>[cite: 14, 17]. ¡Tenemos mucho espacio para correr!
+                    </p>
+                    
+                    <!-- Cancha Visual -->
+                    <div class="handball-court my-4">
+                        <div class="court-line-center"></div>
+                        <div class="court-center-circle"></div>
+                        <!-- Áreas -->
+                        <div class="goal-area-left"></div>
+                        <div class="penalty-line-left"></div>
+                        <div class="goal-area-right"></div>
+                        <div class="penalty-line-right"></div>
+                        
+                        <!-- Etiquetas -->
+                        <span class="position-absolute text-dark small fw-bold" style="bottom: 5px; left: 45%;">40 metros</span>
+                        <span class="position-absolute text-dark small fw-bold" style="right: 5px; top: 40%; transform: rotate(90deg);">20 m</span>
+                        <span class="position-absolute small fw-bold" style="left: 2%; top: 5%; color: var(--color-rojo);">ÁREA</span>
+                        <span class="position-absolute small fw-bold" style="right: 2%; top: 5%; color: var(--color-rojo);">ÁREA</span>
+                        <span class="position-absolute small fw-bold" style="left: 17%; bottom: 5%; color: var(--color-naranja);">7m</span>
+                    </div>
+                </div>
+                
+                <div class="col-lg-5">
+                    <div class="glass-panel p-4 h-100 bg-white border-0 shadow">
+                        <h3 class="h5 text-dark mb-3 fw-black"><i class="bi bi-rulers text-primary"></i> Distancias Mágicas</h3>
+                        <div class="table-responsive">
+                            <table class="table table-light table-hover align-middle mb-0 fw-bold border">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">Lugar</th>
+                                        <th scope="col">Tamaño</th>
+                                        <th scope="col">¿Para qué?</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-success">Largo</td>
+                                        <td>40 m</td>
+                                        <td>Para correr rápido.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-info">Ancho</td>
+                                        <td>20 m</td>
+                                        <td>Para abrir la defensa.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-danger">Área</td>
+                                        <td>6 m</td>
+                                        <td>¡Zona del Portero!</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-warning">Penalti</td>
+                                        <td>7 m</td>
+                                        <td>Tiro castigo.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-5 border-secondary opacity-25">
+
+        <!-- Sección Posiciones -->
+        <section id="seccion-posiciones" class="mb-5">
+            <h2 class="text-center mb-2 fw-black text-dark"><i class="bi bi-people-fill text-primary"></i> Los Roles del Equipo</h2>
+            <p class="text-center text-secondary mb-5 fw-bold">Cada jugador tiene una misión especial en la cancha.</p>
+            
+            <div id="contenedor-posiciones" class="row g-4"></div>
+        </section>
+
+        <!-- Foco: Portero -->
+        <section class="glass-panel p-4 mb-5 bg-light border-0" style="border-left: 8px solid var(--color-naranja) !important;">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-shield-shaded display-1 text-warning"></i>
+                </div>
+                <div class="col-md-10">
+                    <h3 class="h4 text-dark fw-black">El Portero: El Super Héroe</h3>
+                    <p class="text-secondary mb-2 fw-bold">
+                        ¡Es el único que puede usar las manos dentro del área! Es el último muro de defensa[cite: 29].
+                    </p>
+                    <p class="small text-secondary mb-0">
+                        <i class="bi bi-lightning-charge text-warning fs-5"></i> <strong>Súper Poder:</strong> ¡Lanza el balón súper rápido para empezar el ataque![cite: 30]
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-5 border-secondary opacity-25">
+
+        <!-- Mecánica y Táctica -->
+        <section id="seccion-mecanica" class="mb-5">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h2 class="text-dark mb-4 fw-black"><i class="bi bi-bullseye text-danger"></i> ¿Cómo se mete un Gol?</h2>
+                    <div class="accordion" id="accordionLanzamientos">
+                        
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="headingOne">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#lanzamiento1" aria-expanded="true" aria-controls="lanzamiento1">
+                                    <i class="bi bi-arrow-up-circle-fill me-2 text-primary"></i> Lanzamiento en Suspensión
+                                </button>
+                            </h3>
+                            <div id="lanzamiento1" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionLanzamientos">
+                                <div class="accordion-body">
+                                    <strong>¡Salto alto!</strong> Corres, saltas en el aire y tiras antes de caer. ¡Así superas a los defensores![cite: 32, 33]
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lanzamiento2" aria-expanded="false" aria-controls="lanzamiento2">
+                                    <i class="bi bi-hand-index-thumb me-2 text-warning"></i> Lanzamiento en Apoyo
+                                </button>
+                            </h3>
+                            <div id="lanzamiento2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionLanzamientos">
+                                <div class="accordion-body">
+                                    <strong>Con los pies en el suelo.</strong> Haces como que vas a tirar para un lado y al final vas para el otro. ¡Engañas al portero![cite: 27]
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header" id="headingThree">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lanzamiento3" aria-expanded="false" aria-controls="lanzamiento3">
+                                    <i class="bi bi-lightning-fill me-2 text-danger"></i> Lanzamiento de Cadera
+                                </button>
+                            </h3>
+                            <div id="lanzamiento3" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionLanzamientos">
+                                <div class="accordion-body">
+                                    <strong>¡Sorpresa!</strong> Escondes el balón y ¡PUM! Lo disparas rápido desde la cintura. Nadie lo ve venir.[cite: 25]
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h2 class="text-dark mb-4 fw-black"><i class="bi bi-puzzle-piece text-info"></i> Trucos de Equipo</h2>
+                    <div class="p-4 glass-panel h-100 bg-white shadow">
+                        <div class="mb-3">
+                            <h4 class="h6 text-uppercase fw-bold text-success">Defensa</h4>
+                            <p class="small text-secondary fw-bold">Si haces falta, ¡te sancionan! Dos minutos fuera de cancha. ¡Juego limpio siempre![cite: 41]</p>
+                        </div>
+                        <div class="mb-3">
+                            <h4 class="h6 text-uppercase fw-bold text-warning">Ataque</h4>
+                            <p class="small text-secondary fw-bold">
+                                A veces hay que tirarse al suelo para atrapar el balón. ¡No tengas miedo de ensuciarse![cite: 20]
+                            </p>
+                        </div>
+                        <div class="p-3 bg-light rounded border border-3 border-secondary">
+                            <span class="small d-block text-dark fw-bold mb-1"><i class="bi bi-diagram-3-fill"></i> Jugadas Pro:</span>
+                            <div>
+                                <span class="badge bg-primary me-1 mb-1">Cruce</span>
+                                <span class="badge bg-success me-1 mb-1">Bloqueo</span>
+                                <span class="badge bg-info me-1 mb-1">Contraataque</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-5 border-secondary opacity-25">
+
+        <!-- Sección de Evaluación -->
+        <section id="seccion-evaluacion" class="mb-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="glass-panel p-4 border-0 shadow-lg" style="background: linear-gradient(135deg, #fff 0%, #f0fff4 100%); border: 3px solid var(--color-verde) !important;">
+                        <div class="text-center mb-4">
+                            <h2 class="text-dark fw-black"><i class="bi bi-patch-check-fill text-success"></i> ¡Hora del Examen!</h2>
+                            <p class="text-secondary small fw-bold">¿Cuánto sabes de balonmano? Elige la respuesta correcta.</p>
+                        </div>
+
+                        <div id="quiz-container"></div>
+
+                        <div class="text-center mt-4">
+                            <button id="btn-evaluar" class="btn btn-success btn-lg px-5 py-3 btn-action rounded-pill fw-bold shadow" onclick="procesarQuiz()">
+                                <i class="bi bi-check-circle-fill"></i> Comprobar Respuestas
+                            </button>
+                            <button id="btn-reiniciar" class="btn btn-outline-secondary btn-lg px-5 py-3 ms-2 d-none btn-action rounded-pill fw-bold" onclick="reiniciarQuiz()">
+                                <i class="bi bi-arrow-repeat"></i> Otra vez
+                            </button>
+                        </div>
+
+                        <div id="resultado-quiz" class="mt-4 p-3 rounded d-none text-center fw-bold" role="alert" aria-live="polite"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-auto py-4 bg-white text-dark border-top border-3 border-secondary">
+        <div class="container text-center text-md-between d-md-flex align-items-center">
+            <div class="mb-2 mb-md-0">
+                <span class="fw-black text-uppercase text-success" style="font-size: 1.1rem;">Conceptos Clave del Balonmano</span>
+            </div>
+            <div class="small text-secondary fw-bold">
+                Yemas de los dedos • 40x20m • Portero iniciador • 7 vs 7.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /**
+         * DATOS DE LA APLICACIÓN (Adaptados a tono amigable)
+         */
+        const dataPosiciones = [
+            {
+                nombre: "Portero",
+                icono: "bi-shield-fill-check",
+                funcion: "El guardián del arco. ¡Solo él puede tocar el balón en el área![cite: 29, 30]",
+                atributos: "Reflejos de gato, valiente y con buenos brazos.[cite: 30]",
+                envergadura: "¡Es el más grande del equipo![cite: 30, 39]"
+            },
+            {
+                nombre: "Central",
+                icono: "bi-center-text",
+                funcion: "El cerebro del equipo. Organiza a todos en el medio de la cancha.[cite: 37, 39]",
+                atributos: "Muy fuerte, salta alto y ve todo el campo.[cite: 38]",
+                envergadura: "Muy alto, casi 2 metros.[cite: 39]"
+            },
+            {
+                nombre: "Extremos",
+                icono: "bi-arrow-left-right",
+                funcion: "Corren por los bordes como coches de fórmula 1.[cite: 40]",
+                atributos: "Súper rápidos y ágiles como gimnastas.[cite: 38, 40]",
+                envergadura: "Un poco más bajos, pero ¡lanzan desde ángulos imposibles![cite: 40]"
+            },
+            {
+                nombre: "Pivote",
+                icono: "bi-person-bounding-box",
+                funcion: "Lucha como un gladiador delante de la defensa rival para abrir huecos.[cite: 37]",
+                atributos: "Muy fuerte y aguanta empujones sin quejarse.[cite: 38]",
+                envergadura: "Fortaleza física pura."
+            }
+        ];
+
+        const dataPreguntas = [
+            {
+                id: 1,
+                pregunta: "¿Cuánto mide el campo de balonmano?",
+                opciones: [
+                    "30m x 15m",
+                    "40m x 20m",
+                    "Como un campo de fútbol"
+                ],
+                correcta: 1,
+                explicacion: "¡Exacto! Mide 40 metros de largo por 20 de ancho. ¡Mucho espacio para correr![cite: 14, 17]"
+            },
+            {
+                id: 2,
+                pregunta: "¿Cómo deben sujetar el balón los jugadores profesionales?",
+                opciones: [
+                    "Con la palma de la mano",
+                    "Con las yemas de los dedos",
+                    "Con los dos brazos"
+                ],
+                correcta: 1,
+                explicacion: "¡Correcto! Usan las yemas de los dedos para tener un control de precisión.[cite: 11]"
+            },
+            {
+                id: 3,
+                pregunta: "¿Qué es el lanzamiento en suspensión?",
+                opciones: [
+                    "Saltar en el aire y tirar antes de caer.",
+                    "Tirar desde el suelo sin moverse.",
+                    "Esconder el balón."
+                ],
+                correcta: 0,
+                explicacion: "¡Eso es! Saltas para superar a los defensores y tiras en el aire.[cite: 33]"
+            }
+        ];
+
+        /**
+         * LÓGICA DE RENDERIZADO
+         */
+        function renderizarPosiciones() {
+            const container = document.getElementById('contenedor-posiciones');
+            container.innerHTML = dataPosiciones.map(pos => `
+                <div class="col-md-6 col-xl-3">
+                    <div class="bento-item ${pos.nombre === 'Portero' ? 'bento-naranja' : 'bento-verde'} h-100">
+                        <div class="mb-3 d-flex align-items-center">
+                            <div class="p-3 rounded bg-white text-primary me-3 fs-2 shadow-sm">
+                                <i class="bi ${pos.icono}"></i>
+                            </div>
+                            <h3 class="h5 fw-black m-0 text-dark">${pos.nombre}</h3>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="small text-secondary mb-2 fw-bold"><strong>Misión:</strong> ${pos.funcion}</p>
+                            <p class="small text-secondary mb-2 fw-bold"><strong>Poderes:</strong> ${pos.atributos}</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-top border-secondary">
+                            <small class="d-block text-dark fw-bold">
+                                <i class="bi bi-rulers"></i> ${pos.envergadura}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderizarQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = dataPreguntas.map((q, index) => `
+                <div class="card bg-white text-dark border-2 mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h4 class="h6 card-title d-flex align-items-start text-dark fw-black">
+                            <span class="badge bg-success me-2 mt-1 rounded-circle">${index + 1}</span>
+                            <span>${q.pregunta}</span>
+                        </h4>
+                        <div class="mt-3">
+                            ${q.opciones.map((opc, idx) => `
+                                <div class="form-check mb-2 p-2 rounded hover-bg-light border">
+                                    <input class="form-check-input" type="radio" name="pregunta-${q.id}" id="q-${q.id}-${idx}" value="${idx}">
+                                    <label class="form-check-label small text-dark fw-bold quiz-option-label" for="q-${q.id}-${idx}">
+                                        ${opc}
+                                    </label>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div id="feedback-${q.id}" class="mt-3 small p-3 rounded d-none fw-bold" aria-live="polite"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * LÓGICA DEL QUIZ
+         */
+        function procesarQuiz() {
+            let correctas = 0;
+            let contestadasCompletas = true;
+            const resultadoDiv = document.getElementById('resultado-quiz');
+            resultadoDiv.classList.add('d-none');
+
+            dataPreguntas.forEach(q => {
+                const seleccionada = document.querySelector(`input[name="pregunta-${q.id}"]:checked`);
+                const feedbackDiv = document.getElementById(`feedback-${q.id}`);
+                
+                if (!seleccionada) {
+                    contestadasCompletas = false;
+                    return;
+                }
+
+                feedbackDiv.classList.remove('d-none', 'bg-success', 'bg-danger', 'text-white', 'bg-white', 'border');
+                
+                if (parseInt(seleccionada.value) === q.correcta) {
+                    correctas++;
+                    feedbackDiv.classList.add('bg-success', 'text-white');
+                    feedbackDiv.innerHTML = `<i class="bi bi-emoji-smile-fill"></i> <strong>¡Muy bien!</strong> ${q.explicacion}`;
+                } else {
+                    feedbackDiv.classList.add('bg-danger', 'text-white');
+                    feedbackDiv.innerHTML = `<i class="bi bi-emoji-frown-fill"></i> <strong>¡Uy! Casi.</strong> ${q.explicacion}`;
+                }
+            });
+
+            if (!contestadasCompletas) {
+                resultadoDiv.classList.remove('d-none', 'bg-success', 'bg-warning', 'bg-danger');
+                resultadoDiv.classList.add('bg-warning', 'text-dark');
+                resultadoDiv.innerHTML = `<i class="bi bi-exclamation-circle-fill"></i> ¡Falta responder algunas preguntas!`;
+                resultadoDiv.classList.remove('d-none');
+                return;
+            }
+
+            resultadoDiv.classList.remove('d-none', 'bg-success', 'bg-warning', 'bg-danger');
+            
+            if (correctas === dataPreguntas.length) {
+                resultadoDiv.classList.add('bg-success', 'text-white');
+                resultadoDiv.innerHTML = `<i class="bi bi-trophy-fill"></i> <strong>¡Eres una Estrella del Balonmano!</strong> Puntaje: ${correctas} / ${dataPreguntas.length}.`;
+            } else if (correctas > dataPreguntas.length / 2) {
+                resultadoDiv.classList.add('bg-info', 'text-white');
+                resultadoDiv.innerHTML = `<i class="bi bi-hand-thumbs-up-fill"></i> <strong>¡Buen trabajo!</strong> Puntaje: ${correctas} / ${dataPreguntas.length}. Sigue practicando.`;
+            } else {
+                resultadoDiv.classList.add('bg-danger', 'text-white');
+                resultadoDiv.innerHTML = `<i class="bi bi-book-half"></i> <strong>¡Vamos a repasar!</strong> Puntaje: ${correctas} / ${dataPreguntas.length}. Lee un poco más y vuelve.`;
+            }
+
+            document.getElementById('btn-evaluar').classList.add('d-none');
+            document.getElementById('btn-reiniciar').classList.remove('d-none');
+        }
+
+        function reiniciarQuiz() {
+            document.getElementById('btn-evaluar').classList.remove('d-none');
+            document.getElementById('btn-reiniciar').classList.add('d-none');
+            document.getElementById('resultado-quiz').classList.add('d-none');
+            renderizarQuiz();
+            window.location.hash = "#seccion-evaluacion";
+        }
+
+        function toggleContraste() {
+            document.body.classList.toggle('contraste-alto');
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarPosiciones();
+            renderizarQuiz();
+        });
+
+        // Service Worker PWA (Mismo código que antes para funcionalidad offline)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    const CACHE_NAME = 'balonmano-kids-pwa-v1';
+                    const assets = [
+                        './', 
+                        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
+                        'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css',
+                        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js'
+                    ];
+                    self.addEventListener('install', e => {
+                        e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(assets)));
+                    });
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(
+                            caches.match(e.request).then(res => res || fetch(e.request))
+                        );
+                    });
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob))
+                    .then(() => console.log('SW Kids registrado'))
+                    .catch(err => console.log('SW error:', err));
+            });
+        }
+    </script>
+</body>
+</html>
